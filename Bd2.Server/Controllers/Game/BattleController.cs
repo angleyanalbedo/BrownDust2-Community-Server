@@ -175,4 +175,63 @@ public class BattleController : ControllerBase
 		fieldObjectRewardResponse.RewardInfoBundle = rewardDBInfoBundle;
 		return ResultUtil.CreateResult(fieldObjectRewardResponse);
 	}
+
+	[HttpPut]
+	public GameActionResult SupporterBattleInfo([FromBody] string data)
+	{
+		int seq = 0;
+		int battleMode = 0;
+		try
+		{
+			if (!string.IsNullOrWhiteSpace(data))
+			{
+				var raw = Convert.FromBase64String(AesUtils.AesDecrypt(data));
+				using var input = new Google.Protobuf.CodedInputStream(raw);
+				uint tag;
+				while ((tag = input.ReadTag()) != 0)
+				{
+					switch (tag)
+					{
+						case 8:
+							seq = input.ReadInt32();
+							break;
+						case 16:
+							battleMode = input.ReadEnum();
+							break;
+						default:
+							input.SkipLastField();
+							break;
+					}
+				}
+			}
+		}
+		catch (Exception ex)
+		{
+			_logger.LogWarning(ex, "SupporterBattleInfo: failed to parse request");
+		}
+		_logger.LogInformation("SupporterBattleInfo: seq={Seq}, battleMode={BattleMode}", seq, battleMode);
+		return ResultUtil.CreateResult(Array.Empty<byte>(), 0, string.Empty);
+	}
+
+	[HttpPut]
+	public GameActionResult BattleExit([FromBody] string data)
+	{
+		_logger.LogInformation("BattleExit");
+		return ResultUtil.CreateResult(Array.Empty<byte>(), 0, string.Empty);
+	}
+
+	[HttpPut]
+	public GameActionResult RecommendDeckInfo([FromBody] string data)
+	{
+		_logger.LogInformation("RecommendDeckInfo");
+		return ResultUtil.CreateResult(Array.Empty<byte>(), 0, string.Empty);
+	}
+
+	[HttpPut]
+	public GameActionResult BattleRetry([FromBody] string data)
+	{
+		BattleRetryRequest battleRetryRequest = ProtoUtil.Deserialize<BattleRetryRequest>(data);
+		_logger.LogInformation("BattleRetry: seq={Seq}, battleIndex={BattleIndex}", battleRetryRequest.Seq, battleRetryRequest.BattleIndex);
+		return ResultUtil.CreateResult(new BattleRetryResponse());
+	}
 }

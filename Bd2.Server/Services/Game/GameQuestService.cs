@@ -59,6 +59,10 @@ public class GameQuestService : IGameQuestService
 		{
 			8,
 			new int[1] { 10120 }
+		},
+		{
+			21,
+			new int[3] { 10383, 10372, 10412 }
 		}
 	};
 
@@ -125,6 +129,12 @@ public class GameQuestService : IGameQuestService
 			int[] array = TempCharId[req.PackId];
 			foreach (int id in array)
 			{
+				CharTable charData = CharManager.GetCharData(id);
+				int uniqueCharId = charData?.UniqueCharId ?? id;
+				if (await _db.Queryable<CharInfoDao>().AnyAsync((CharInfoDao x) => x.Uid == long.Parse(uid) && (x.Id == id || x.UniqueCharId == uniqueCharId)))
+				{
+					continue;
+				}
 				CharInfoDao charInfoDao = new CharInfoDao
 				{
 					Uid = long.Parse(uid),
@@ -134,7 +144,7 @@ public class GameQuestService : IGameQuestService
 					TalentLevel = 1,
 					SolidarityReward = 1,
 					ExpiryTime = -32400000L,
-					UniqueCharId = id
+					UniqueCharId = uniqueCharId
 				};
 				charInfoDao.InvenIndex = await _db.Insertable(charInfoDao).ExecuteReturnBigIdentityAsync();
 				rewardDbInfoBundle.CharInfo.Add(_mapper.Map<CharDBInfo>(charInfoDao));
@@ -161,16 +171,28 @@ public class GameQuestService : IGameQuestService
 		{
 			questInfoDao.IsPackComplete = 1;
 			await _db.Updateable(questInfoDao).ExecuteCommandAsync();
-			if (req.PackId < 14)
+			int nextPackId = PackManager.GetNextPackId(req.PackId);
+			if (nextPackId > 0)
 			{
 				questClearResponse.PackInfo.Add(new PackDBInfo
 				{
-					Id = questTable.PackId + 1
+					Id = nextPackId
 				});
 				questClearResponse.QuestInfo = new QuestDBInfo
 				{
 					Id = 1
 				};
+				if (!await _db.Queryable<QuestInfoDao>().AnyAsync(x => x.Uid == questInfoDao.Uid && x.PackId == nextPackId))
+				{
+					await _db.Insertable(new QuestInfoDao
+					{
+						Uid = questInfoDao.Uid,
+						PackId = nextPackId,
+						QuestId = 1,
+						QuestClear = "[]",
+						IsPackComplete = 0
+					}).ExecuteCommandAsync();
+				}
 			}
 			else
 			{
@@ -203,8 +225,9 @@ public class GameQuestService : IGameQuestService
 		quest.QuestClear = JsonConvert.SerializeObject(cleared.Distinct().ToList());
 		quest.IsPackComplete = 1;
 		await _db.Updateable(quest).ExecuteCommandAsync();
-		if (packId < 14 && !await _db.Queryable<QuestInfoDao>().AnyAsync(x => x.Uid == uid && x.PackId == packId + 1))
-			await _db.Insertable(new QuestInfoDao { Uid = uid, PackId = packId + 1, QuestId = 1, QuestClear = "[]", IsPackComplete = 0 }).ExecuteCommandAsync();
+		int fastNextPackId = PackManager.GetNextPackId(packId);
+		if (fastNextPackId > 0 && !await _db.Queryable<QuestInfoDao>().AnyAsync(x => x.Uid == uid && x.PackId == fastNextPackId))
+			await _db.Insertable(new QuestInfoDao { Uid = uid, PackId = fastNextPackId, QuestId = 1, QuestClear = "[]", IsPackComplete = 0 }).ExecuteCommandAsync();
 		if (packId == 1)
 			await EnsureContentTicket(uid, Define_ContentOpenType.ContentUnlockGacha, 1);
 	}
