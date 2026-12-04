@@ -58,7 +58,9 @@ public static class ResultUtil
 	{
 		return new GameActionResult
 		{
-			errorType = -15
+			errorType = -15,
+			length = 0,
+			data = AesUtils.AesEncrypt(string.Empty)
 		};
 	}
 
@@ -66,7 +68,9 @@ public static class ResultUtil
 	{
 		return new GameActionResult
 		{
-			errorType = errorType
+			errorType = errorType,
+			length = 0,
+			data = AesUtils.AesEncrypt(string.Empty)
 		};
 	}
 }

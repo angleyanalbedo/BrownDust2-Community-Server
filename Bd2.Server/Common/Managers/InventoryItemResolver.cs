@@ -85,6 +85,10 @@ public static class InventoryItemResolver
             return new InventoryItemResolution(true, type, id, InventoryItemCategory.LobbyInteractionTicket,
                 ItemDesignManager.GetName(type, id, language), "LobbySettingItemTable", false, true);
 
+        if (type == (int)ItemType.MyRoomNormalItem)
+            return new InventoryItemResolution(true, type, id, InventoryItemCategory.StackableItem,
+                $"ID:{id}", "MyRoomItemTable", true, false);
+
         if (type == (int)ItemType.Gold || type == (int)ItemType.FreeJewelry ||
             type == (int)ItemType.Jewelry || type == (int)ItemType.Cash)
             return new InventoryItemResolution(true, type, id, InventoryItemCategory.Currency,

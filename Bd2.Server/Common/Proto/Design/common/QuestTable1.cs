@@ -223,101 +223,101 @@ public sealed class QuestTable1 : IMessage<QuestTable1>, IMessage, IEquatable<Qu
 
 	private int reputationCompleteId_;
 
-	public const int RewardCountFieldNumber = 44;
+	public const int RewardCountFieldNumber = 46;
 
-	private static readonly FieldCodec<int> _repeated_rewardCount_codec = FieldCodec.ForInt32(354u);
+	private static readonly FieldCodec<int> _repeated_rewardCount_codec = FieldCodec.ForInt32(370u);
 
 	private readonly RepeatedField<int> rewardCount_ = new RepeatedField<int>();
 
-	public const int RewardCount1FieldNumber = 45;
+	public const int RewardCount1FieldNumber = 47;
 
-	private static readonly FieldCodec<int> _repeated_rewardCount1_codec = FieldCodec.ForInt32(362u);
+	private static readonly FieldCodec<int> _repeated_rewardCount1_codec = FieldCodec.ForInt32(378u);
 
 	private readonly RepeatedField<int> rewardCount1_ = new RepeatedField<int>();
 
-	public const int RewardCount2FieldNumber = 46;
+	public const int RewardCount2FieldNumber = 48;
 
-	private static readonly FieldCodec<int> _repeated_rewardCount2_codec = FieldCodec.ForInt32(370u);
+	private static readonly FieldCodec<int> _repeated_rewardCount2_codec = FieldCodec.ForInt32(386u);
 
 	private readonly RepeatedField<int> rewardCount2_ = new RepeatedField<int>();
 
-	public const int RewardCount3FieldNumber = 47;
+	public const int RewardCount3FieldNumber = 49;
 
-	private static readonly FieldCodec<int> _repeated_rewardCount3_codec = FieldCodec.ForInt32(378u);
+	private static readonly FieldCodec<int> _repeated_rewardCount3_codec = FieldCodec.ForInt32(394u);
 
 	private readonly RepeatedField<int> rewardCount3_ = new RepeatedField<int>();
 
-	public const int RewardCount4FieldNumber = 48;
+	public const int RewardCount4FieldNumber = 50;
 
-	private static readonly FieldCodec<int> _repeated_rewardCount4_codec = FieldCodec.ForInt32(386u);
+	private static readonly FieldCodec<int> _repeated_rewardCount4_codec = FieldCodec.ForInt32(402u);
 
 	private readonly RepeatedField<int> rewardCount4_ = new RepeatedField<int>();
 
-	public const int RewardIdFieldNumber = 49;
+	public const int RewardIdFieldNumber = 51;
 
-	private static readonly FieldCodec<int> _repeated_rewardId_codec = FieldCodec.ForInt32(394u);
+	private static readonly FieldCodec<int> _repeated_rewardId_codec = FieldCodec.ForInt32(410u);
 
 	private readonly RepeatedField<int> rewardId_ = new RepeatedField<int>();
 
-	public const int RewardId1FieldNumber = 50;
+	public const int RewardId1FieldNumber = 52;
 
-	private static readonly FieldCodec<int> _repeated_rewardId1_codec = FieldCodec.ForInt32(402u);
+	private static readonly FieldCodec<int> _repeated_rewardId1_codec = FieldCodec.ForInt32(418u);
 
 	private readonly RepeatedField<int> rewardId1_ = new RepeatedField<int>();
 
-	public const int RewardId2FieldNumber = 51;
+	public const int RewardId2FieldNumber = 53;
 
-	private static readonly FieldCodec<int> _repeated_rewardId2_codec = FieldCodec.ForInt32(410u);
+	private static readonly FieldCodec<int> _repeated_rewardId2_codec = FieldCodec.ForInt32(426u);
 
 	private readonly RepeatedField<int> rewardId2_ = new RepeatedField<int>();
 
-	public const int RewardId3FieldNumber = 52;
+	public const int RewardId3FieldNumber = 54;
 
-	private static readonly FieldCodec<int> _repeated_rewardId3_codec = FieldCodec.ForInt32(418u);
+	private static readonly FieldCodec<int> _repeated_rewardId3_codec = FieldCodec.ForInt32(434u);
 
 	private readonly RepeatedField<int> rewardId3_ = new RepeatedField<int>();
 
-	public const int RewardId4FieldNumber = 53;
+	public const int RewardId4FieldNumber = 55;
 
-	private static readonly FieldCodec<int> _repeated_rewardId4_codec = FieldCodec.ForInt32(426u);
+	private static readonly FieldCodec<int> _repeated_rewardId4_codec = FieldCodec.ForInt32(442u);
 
 	private readonly RepeatedField<int> rewardId4_ = new RepeatedField<int>();
 
-	public const int RewardTypeFieldNumber = 54;
+	public const int RewardTypeFieldNumber = 56;
 
-	private static readonly FieldCodec<int> _repeated_rewardType_codec = FieldCodec.ForInt32(434u);
+	private static readonly FieldCodec<int> _repeated_rewardType_codec = FieldCodec.ForInt32(450u);
 
 	private readonly RepeatedField<int> rewardType_ = new RepeatedField<int>();
 
-	public const int RewardType1FieldNumber = 55;
+	public const int RewardType1FieldNumber = 57;
 
-	private static readonly FieldCodec<int> _repeated_rewardType1_codec = FieldCodec.ForInt32(442u);
+	private static readonly FieldCodec<int> _repeated_rewardType1_codec = FieldCodec.ForInt32(458u);
 
 	private readonly RepeatedField<int> rewardType1_ = new RepeatedField<int>();
 
-	public const int RewardType2FieldNumber = 56;
+	public const int RewardType2FieldNumber = 58;
 
-	private static readonly FieldCodec<int> _repeated_rewardType2_codec = FieldCodec.ForInt32(450u);
+	private static readonly FieldCodec<int> _repeated_rewardType2_codec = FieldCodec.ForInt32(466u);
 
 	private readonly RepeatedField<int> rewardType2_ = new RepeatedField<int>();
 
-	public const int RewardType3FieldNumber = 57;
+	public const int RewardType3FieldNumber = 59;
 
-	private static readonly FieldCodec<int> _repeated_rewardType3_codec = FieldCodec.ForInt32(458u);
+	private static readonly FieldCodec<int> _repeated_rewardType3_codec = FieldCodec.ForInt32(474u);
 
 	private readonly RepeatedField<int> rewardType3_ = new RepeatedField<int>();
 
-	public const int RewardType4FieldNumber = 58;
+	public const int RewardType4FieldNumber = 60;
 
-	private static readonly FieldCodec<int> _repeated_rewardType4_codec = FieldCodec.ForInt32(466u);
+	private static readonly FieldCodec<int> _repeated_rewardType4_codec = FieldCodec.ForInt32(482u);
 
 	private readonly RepeatedField<int> rewardType4_ = new RepeatedField<int>();
 
-	public const int TimelineStartMapIdFieldNumber = 59;
+	public const int TimelineStartMapIdFieldNumber = 62;
 
 	private int timelineStartMapId_;
 
-	public const int TypeFieldNumber = 60;
+	public const int TypeFieldNumber = 63;
 
 	private int type_;
 
@@ -1264,12 +1264,12 @@ public sealed class QuestTable1 : IMessage<QuestTable1>, IMessage, IEquatable<Qu
 		rewardType4_.WriteTo(ref output, _repeated_rewardType4_codec);
 		if (TimelineStartMapId != 0)
 		{
-			output.WriteRawTag(216, 3);
+			output.WriteRawTag(240, 3);
 			output.WriteInt32(TimelineStartMapId);
 		}
 		if (Type != 0)
 		{
-			output.WriteRawTag(224, 3);
+			output.WriteRawTag(248, 3);
 			output.WriteInt32(Type);
 		}
 		if (_unknownFields != null)
@@ -1728,17 +1728,25 @@ public sealed class QuestTable1 : IMessage<QuestTable1>, IMessage, IEquatable<Qu
 			case 312u:
 				QuestConditionQuestTextId = input.ReadInt32();
 				break;
-			case 360u:
-			case 362u:
-				rewardCount1_.AddEntriesFrom(ref input, _repeated_rewardCount1_codec);
+			case 368u:
+			case 370u:
+				rewardCount_.AddEntriesFrom(ref input, _repeated_rewardCount_codec);
 				break;
 			case 376u:
 			case 378u:
+				rewardCount1_.AddEntriesFrom(ref input, _repeated_rewardCount1_codec);
+				break;
+			case 384u:
+			case 386u:
+				rewardCount2_.AddEntriesFrom(ref input, _repeated_rewardCount2_codec);
+				break;
+			case 392u:
+			case 394u:
 				rewardCount3_.AddEntriesFrom(ref input, _repeated_rewardCount3_codec);
 				break;
-			case 368u:
-			case 370u:
-				rewardCount2_.AddEntriesFrom(ref input, _repeated_rewardCount2_codec);
+			case 400u:
+			case 402u:
+				rewardCount4_.AddEntriesFrom(ref input, _repeated_rewardCount4_codec);
 				break;
 			case 320u:
 				QuestDescQuestTextId = input.ReadInt32();
@@ -1752,59 +1760,51 @@ public sealed class QuestTable1 : IMessage<QuestTable1>, IMessage, IEquatable<Qu
 			case 344u:
 				ReputationCompleteId = input.ReadInt32();
 				break;
-			case 352u:
-			case 354u:
-				rewardCount_.AddEntriesFrom(ref input, _repeated_rewardCount_codec);
-				break;
-			case 384u:
-			case 386u:
-				rewardCount4_.AddEntriesFrom(ref input, _repeated_rewardCount4_codec);
-				break;
-			case 400u:
-			case 402u:
-				rewardId1_.AddEntriesFrom(ref input, _repeated_rewardId1_codec);
-				break;
-			case 392u:
-			case 394u:
-				rewardId_.AddEntriesFrom(ref input, _repeated_rewardId_codec);
-				break;
 			case 408u:
 			case 410u:
-				rewardId2_.AddEntriesFrom(ref input, _repeated_rewardId2_codec);
-				break;
-			case 424u:
-			case 426u:
-				rewardId4_.AddEntriesFrom(ref input, _repeated_rewardId4_codec);
+				rewardId_.AddEntriesFrom(ref input, _repeated_rewardId_codec);
 				break;
 			case 416u:
 			case 418u:
-				rewardId3_.AddEntriesFrom(ref input, _repeated_rewardId3_codec);
+				rewardId1_.AddEntriesFrom(ref input, _repeated_rewardId1_codec);
+				break;
+			case 424u:
+			case 426u:
+				rewardId2_.AddEntriesFrom(ref input, _repeated_rewardId2_codec);
 				break;
 			case 432u:
 			case 434u:
-				rewardType_.AddEntriesFrom(ref input, _repeated_rewardType_codec);
-				break;
-			case 448u:
-			case 450u:
-				rewardType2_.AddEntriesFrom(ref input, _repeated_rewardType2_codec);
+				rewardId3_.AddEntriesFrom(ref input, _repeated_rewardId3_codec);
 				break;
 			case 440u:
 			case 442u:
-				rewardType1_.AddEntriesFrom(ref input, _repeated_rewardType1_codec);
+				rewardId4_.AddEntriesFrom(ref input, _repeated_rewardId4_codec);
+				break;
+			case 448u:
+			case 450u:
+				rewardType_.AddEntriesFrom(ref input, _repeated_rewardType_codec);
 				break;
 			case 456u:
 			case 458u:
-				rewardType3_.AddEntriesFrom(ref input, _repeated_rewardType3_codec);
-				break;
-			case 472u:
-				TimelineStartMapId = input.ReadInt32();
-				break;
-			case 480u:
-				Type = input.ReadInt32();
+				rewardType1_.AddEntriesFrom(ref input, _repeated_rewardType1_codec);
 				break;
 			case 464u:
 			case 466u:
+				rewardType2_.AddEntriesFrom(ref input, _repeated_rewardType2_codec);
+				break;
+			case 472u:
+			case 474u:
+				rewardType3_.AddEntriesFrom(ref input, _repeated_rewardType3_codec);
+				break;
+			case 480u:
+			case 482u:
 				rewardType4_.AddEntriesFrom(ref input, _repeated_rewardType4_codec);
+				break;
+			case 496u:
+				TimelineStartMapId = input.ReadInt32();
+				break;
+			case 504u:
+				Type = input.ReadInt32();
 				break;
 			default:
 				_unknownFields = UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);

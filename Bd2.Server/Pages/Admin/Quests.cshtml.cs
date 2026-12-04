@@ -153,12 +153,13 @@ public class QuestsModel : Microsoft.AspNetCore.Mvc.RazorPages.PageModel
         // The admin page has no response round-trip, so persist that initial
         // record as well; otherwise the client cannot see the newly unlocked
         // Pack/features after the next login.
-        if (packId < 14 && await _db.Queryable<QuestInfoDao>().AnyAsync(x => x.Uid == user!.OwnerIndex && x.PackId == packId + 1) == false)
+        var nextPackId = PackManager.GetNextPackId(packId);
+        if (nextPackId > 0 && await _db.Queryable<QuestInfoDao>().AnyAsync(x => x.Uid == user!.OwnerIndex && x.PackId == nextPackId) == false)
         {
             await _db.Insertable(new QuestInfoDao
             {
                 Uid = user!.OwnerIndex,
-                PackId = packId + 1,
+                PackId = nextPackId,
                 QuestId = 1,
                 QuestClear = "[]",
                 IsPackComplete = 0

@@ -212,17 +212,51 @@ public class CommonController : ControllerBase
 	}
 
 	[HttpPost("~/api/accounts/v3/weblogin/autologin/email")]
-	public IActionResult AutoLoginEmail([FromForm] string provider, [FromForm(Name = "access_token")] string accessToken)
+	public IActionResult AutoLoginEmail()
 	{
-		accessToken = GetRequestAccessToken(accessToken);
+		var provider = Request.HasFormContentType ? Request.Form["provider"].ToString() : string.Empty;
+		var accessToken = GetRequestAccessToken();
 		_logger.LogInformation("AutoLoginEmail: provider={Provider}, hasAccessToken={HasAccessToken}", provider, !string.IsNullOrWhiteSpace(accessToken));
 		return AutoLoginByAccessToken(accessToken, "AutoLoginEmail");
 	}
 
-	[HttpPost("~/api/accounts/neo/autologin")]
-	public IActionResult AutoLogin([FromForm(Name = "access_token")] string accessToken)
+	[HttpPost("~/api/accounts/v3/weblogin/autologin/gpg")]
+	public IActionResult AutoLoginGpg()
 	{
-		accessToken = GetRequestAccessToken(accessToken);
+		var accessToken = GetRequestAccessToken();
+		var hasToken = !string.IsNullOrWhiteSpace(accessToken);
+		if (!hasToken)
+		{
+			var headerKeys = string.Join(",", Request.Headers.Keys);
+			var formKeys = Request.HasFormContentType ? string.Join(",", Request.Form.Keys) : "(non-form)";
+			_logger.LogInformation("AutoLoginGpg: no access_token found; headers=[{Headers}], form=[{Form}]", headerKeys, formKeys);
+		}
+		else
+		{
+			_logger.LogInformation("AutoLoginGpg: hasAccessToken=True");
+		}
+		return AutoLoginByAccessToken(accessToken, "AutoLoginGpg");
+	}
+
+	[HttpPost("~/message/token")]
+	public IActionResult MessageToken()
+	{
+		_logger.LogInformation("MessageToken called");
+		return Content(
+			JsonConvert.SerializeObject(new
+			{
+				result_code = "000",
+				result_msg = "API_OK",
+				value = new { }
+			}),
+			"application/json",
+			Encoding.UTF8);
+	}
+
+	[HttpPost("~/api/accounts/neo/autologin")]
+	public IActionResult AutoLogin()
+	{
+		var accessToken = GetRequestAccessToken();
 		_logger.LogInformation("AutoLogin: hasAccessToken={HasAccessToken}", !string.IsNullOrWhiteSpace(accessToken));
 		return AutoLoginByAccessToken(accessToken, "AutoLogin");
 	}
@@ -291,19 +325,44 @@ public class CommonController : ControllerBase
 		return $"{memberId}|0|0|0|{AesUtils.Sha1Hash(memberId + timestamp)}|{timestamp}";
 	}
 
-	private string GetRequestAccessToken(string formAccessToken)
+	private string GetRequestAccessToken()
 	{
-		// NeonHttp sends its persisted neon_access_token through SetHeaders(), not
-		// through the form body. Keep the form fallback for external clients.
-		return !string.IsNullOrWhiteSpace(formAccessToken)
-			? formAccessToken
-			: Request.Headers["access_token"].ToString();
+		if (Request.HasFormContentType)
+		{
+			var formToken = Request.Form["access_token"].ToString();
+			if (!string.IsNullOrWhiteSpace(formToken))
+				return formToken.Trim();
+		}
+
+		var headerToken = Request.Headers["access_token"].ToString();
+		if (!string.IsNullOrWhiteSpace(headerToken))
+			return headerToken.Trim();
+
+		var authHeader = Request.Headers["Authorization"].ToString();
+		if (!string.IsNullOrWhiteSpace(authHeader))
+		{
+			if (authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+				authHeader = authHeader.Substring("Bearer ".Length);
+			if (!string.IsNullOrWhiteSpace(authHeader))
+				return authHeader.Trim();
+		}
+
+		var queryToken = Request.Query["access_token"].ToString();
+		return !string.IsNullOrWhiteSpace(queryToken) ? queryToken.Trim() : string.Empty;
 	}
 
 	[HttpPost("~/api/members/analytics")]
 	public IActionResult Analytics()
 	{
-		return Content("{}", "application/json", Encoding.UTF8);
+		return Content(
+			JsonConvert.SerializeObject(new
+			{
+				result_code = "000",
+				result_msg = "API_OK",
+				value = true
+			}),
+			"application/json",
+			Encoding.UTF8);
 	}
 
 	[HttpPost("~/api/eula/{id}/agree")]
@@ -314,7 +373,8 @@ public class CommonController : ControllerBase
 			JsonConvert.SerializeObject(new
 			{
 				result_code = "000",
-				result_msg = "API_OK"
+				result_msg = "API_OK",
+				value = true
 			}),
 			"application/json",
 			Encoding.UTF8);
@@ -322,61 +382,76 @@ public class CommonController : ControllerBase
 
 	[HttpPut("~/MaintenanceInfo")]
 	[HttpPut("MaintenanceInfo")]
-	public async Task<IActionResult> MaintenanceInfo()
+	public IActionResult MaintenanceInfo()
 	{
-		_logger.LogInformation("MaintenanceInfo called");
-		using var ms = new System.IO.MemoryStream();
-		await Request.Body.CopyToAsync(ms);
-		var body = ms.ToArray();
-
-		var req = new HttpRequestMessage(HttpMethod.Put, "https://mt.bd2.pmang.cloud/MaintenanceInfo")
+		var resp = new MaintenanceInfoResponse
 		{
-			Content = new ByteArrayContent(body)
+			MarketInfo = new Bd2.Server.Common.Proto.Net.MaintenanceInfo
+			{
+				MarketType = 4,
+				Version = "2.40.16",
+				BundleVersion = "20261202213817",
+				IsBundleUpdate = false,
+				MaintenanceType = 0,
+				Date = "2023-09-18 00-00-00",
+				UseDsa = 1,
+				MaintenanceUrl = "http://mwe.dq.pmang.com/:brown_Event/maintenance?e=900&market_type=*",
+				DownloadUrl = "https://www.browndust2.com/",
+				BundleVersionSd = "1.0.0"
+			},
+			ServerConnectInfo = "https://mt.bd2.pmang.cloud/",
+			ConnectType = 0
 		};
-		req.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
-		var resp = await OfficialDns.SendAsync(req);
-		var json = await resp.Content.ReadAsStringAsync();
-		_logger.LogInformation("MaintenanceInfo forwarded");
-		return Content(json, "application/json", Encoding.UTF8);
+		var bindIp = AppSettings.app("BindAddress");
+		if (string.IsNullOrWhiteSpace(bindIp)) bindIp = "127.0.0.1";
+		var bytes = resp.ToByteArray();
+		_logger.LogInformation("MaintenanceInfo served locally ({Len}B)", bytes.Length);
+		return Content(
+			JsonConvert.SerializeObject(new
+			{
+				errorType = 0,
+				errorMessage = "",
+				length = bytes.Length,
+				data = Convert.ToBase64String(bytes),
+				ip = bindIp
+			}),
+			"application/json",
+			Encoding.UTF8);
 	}
 
 	[HttpPut("~/ServerInfo")]
 	[HttpPut("ServerInfo")]
-	public async Task<IActionResult> ServerInfo()
+	public IActionResult ServerInfo()
 	{
-		_logger.LogInformation("ServerInfo called");
 		var gameServer = AppSettings.app("GameServer").TrimEnd('/') + "/Game/";
-		using var ms = new System.IO.MemoryStream();
-		await Request.Body.CopyToAsync(ms);
-		var body = ms.ToArray();
-
-		try
+		var serverInfo = new ServerInfoResponse();
+		serverInfo.InfoList.Add(new ServerInfoResponse.Types.ServerInfo
 		{
-			var req = new HttpRequestMessage(HttpMethod.Put, "https://mt.bd2.pmang.cloud/ServerInfo")
+			Region = 0,
+			GameServerInfo = gameServer,
+			CdnInfo = "https://dl.bd2.pmang.cloud/ServerData",
+			OpenFlag = 0,
+			LogServerInfo = "https://loki.bd2.pmang.cloud/loki/api/v1/push",
+			CharServerInfo = "chat.bd2.pmang.cloud:38501",
+			CouponWebInfo = "https://redeem.bd2.pmang.cloud/bd2/index.html",
+			GameDataInfo = "https://dl.bd2.pmang.cloud/GameData",
+			GameDataVersion = "20261203184022"
+		});
+		var bindIp = AppSettings.app("BindAddress");
+		if (string.IsNullOrWhiteSpace(bindIp)) bindIp = "127.0.0.1";
+		var newBytes = serverInfo.ToByteArray();
+		_logger.LogInformation("ServerInfo served locally -> {GameServer}", gameServer);
+		return Content(
+			JsonConvert.SerializeObject(new
 			{
-				Content = new ByteArrayContent(body)
-			};
-			req.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
-			var resp = await OfficialDns.SendAsync(req);
-			var json = await resp.Content.ReadAsStringAsync();
-			var obj = JObject.Parse(json);
-			var data = Convert.FromBase64String(obj["data"].ToString());
-			var serverInfo = ServerInfoResponse.Parser.ParseFrom(data);
-			if (serverInfo.InfoList.Count > 0)
-			{
-				serverInfo.InfoList[0].GameServerInfo = gameServer;
-			}
-			var newBytes = serverInfo.ToByteArray();
-			obj["data"] = Convert.ToBase64String(newBytes);
-			obj["length"] = newBytes.Length;
-			_logger.LogInformation("ServerInfo forwarded");
-			return Content(obj.ToString(Formatting.None), "application/json", Encoding.UTF8);
-		}
-		catch (Exception ex)
-		{
-			_logger.LogWarning(ex, "ServerInfo forward failed");
-			return Content("{\"error\":\"ServerInfo unavailable\"}", "application/json", Encoding.UTF8);
-		}
+				errorType = 0,
+				errorMessage = "",
+				length = newBytes.Length,
+				data = Convert.ToBase64String(newBytes),
+				ip = bindIp
+			}),
+			"application/json",
+			Encoding.UTF8);
 	}
 
 	[HttpPost("~/api/gpg/price/localization")]
