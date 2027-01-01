@@ -29,25 +29,37 @@ public class Program
 	{
 		WebApplicationBuilder webApplicationBuilder = WebApplication.CreateBuilder(args);
 
-		// HTTPS on 443
+		// Bind configured address & ports (defaults to Any:443 / Any:5000)
+		var bindAddrStr = webApplicationBuilder.Configuration["BindAddress"];
+		var bindIp = IPAddress.TryParse(bindAddrStr, out var parsedIp) ? parsedIp : IPAddress.Any;
+		var httpsPort = int.TryParse(webApplicationBuilder.Configuration["HttpsPort"], out var parsedHttps) ? parsedHttps : 443;
+		var httpPort = int.TryParse(webApplicationBuilder.Configuration["HttpPort"], out var parsedHttp) ? parsedHttp : 5000;
+		var configCertPwd = webApplicationBuilder.Configuration["HttpsCertificatePassword"]
+			?? webApplicationBuilder.Configuration["Kestrel:Endpoints:Https:Certificate:Password"];
+		var certPassword = string.IsNullOrWhiteSpace(configCertPwd) || string.Equals(configCertPwd, "CHANGE_ME", StringComparison.Ordinal)
+			? "bd2"
+			: configCertPwd;
 		var pfxPath = System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "site.pfx");
-		if (System.IO.File.Exists(pfxPath))
+
+		webApplicationBuilder.WebHost.ConfigureKestrel(serverOptions =>
 		{
-			webApplicationBuilder.WebHost.ConfigureKestrel(serverOptions =>
+			if (System.IO.File.Exists(pfxPath))
 			{
-				serverOptions.Listen(IPAddress.Any, 443, listenOptions =>
+				serverOptions.Listen(bindIp, httpsPort, listenOptions =>
 				{
 					listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-					listenOptions.UseHttps(pfxPath, "bd2");
+					listenOptions.UseHttps(pfxPath, certPassword);
 				});
-				serverOptions.Listen(IPAddress.Any, 5000, listenOptions =>
-				{
-					listenOptions.Protocols = HttpProtocols.Http1;
-				});
+			}
+			serverOptions.Listen(bindIp, httpPort, listenOptions =>
+			{
+				listenOptions.Protocols = HttpProtocols.Http1;
 			});
-		}
+		});
 		webApplicationBuilder.Logging.ClearProviders();
 		webApplicationBuilder.Logging.AddConsole();
+		webApplicationBuilder.Logging.AddProvider(new SimpleFileLoggerProvider(
+			Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs", "server.log")));
 		webApplicationBuilder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 		webApplicationBuilder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(webApplicationBuilder.Environment.ContentRootPath, "keys")));
 		webApplicationBuilder.Services.AddControllers(delegate(MvcOptions options)
@@ -88,8 +100,9 @@ public class Program
 				logger.LogWarning("NOT IMPLEMENTED: {Method} {Path}", context.Request.Method, context.Request.Path);
 				context.Response.StatusCode = 200;
 				context.Response.ContentType = "application/json;charset=utf-8";
-				var result = ResultUtil.CreateErrorResult(-3);
-				result.errorMessage = "接口未实现";
+				var result = ResultUtil.CreateErrorResult(6);
+				result.packetCode = 402;
+				result.errorMessage = "当前无法使用该功能。";
 				var json = JsonConvert.SerializeObject(result);
 				await context.Response.WriteAsync(json);
 			}
@@ -107,5 +120,65 @@ public class Program
 		webApplication.MapRazorPages();
 
 		webApplication.Run();
+	}
+}
+
+internal sealed class SimpleFileLoggerProvider : ILoggerProvider
+{
+	private readonly string _logPath;
+	private readonly object _lock = new();
+
+	public SimpleFileLoggerProvider(string logPath)
+	{
+		_logPath = logPath;
+		var dir = Path.GetDirectoryName(_logPath);
+		if (!string.IsNullOrEmpty(dir))
+			Directory.CreateDirectory(dir);
+		if (File.Exists(_logPath) && new FileInfo(_logPath).Length > 5L * 1024 * 1024)
+		{
+			var prevPath = Path.Combine(dir ?? string.Empty, "server.prev.log");
+			File.Move(_logPath, prevPath, overwrite: true);
+		}
+	}
+
+	public ILogger CreateLogger(string categoryName) => new SimpleFileLogger(categoryName, _logPath, _lock);
+
+	public void Dispose() { }
+
+	private sealed class SimpleFileLogger : ILogger
+	{
+		private readonly string _category;
+		private readonly string _logPath;
+		private readonly object _lock;
+
+		public SimpleFileLogger(string category, string logPath, object syncLock)
+		{
+			_category = category;
+			_logPath = logPath;
+			_lock = syncLock;
+		}
+
+		public IDisposable BeginScope<TState>(TState state) where TState : notnull => null!;
+
+		public bool IsEnabled(LogLevel logLevel)
+		{
+			if (logLevel == LogLevel.None) return false;
+			if (_category.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal))
+				return logLevel >= LogLevel.Warning;
+			return logLevel >= LogLevel.Information;
+		}
+
+		public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception, Func<TState, Exception, string> formatter)
+		{
+			if (!IsEnabled(logLevel)) return;
+			var msg = formatter(state, exception);
+			var line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} [{logLevel}] {_category}: {msg}";
+			if (exception != null)
+				line += Environment.NewLine + exception;
+			lock (_lock)
+			{
+				File.AppendAllText(_logPath, line + Environment.NewLine);
+			}
+		}
 	}
 }

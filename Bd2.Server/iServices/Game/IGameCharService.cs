@@ -8,6 +8,8 @@ public interface IGameCharService
 {
 	Task<GameActionResult> CharLevelUp(CharLevelUpRequest charLevelUp, string uid);
 
+	Task<GameActionResult> CharGrowth(CharGrowthRequest charGrowth, string uid);
+
 	Task<GameActionResult> CharClassUp(CharClassUpRequest charClassUp, string uid);
 
 	Task<GameActionResult> CostumeUse(CostumeUseRequest use, string uid);

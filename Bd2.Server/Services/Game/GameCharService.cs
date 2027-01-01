@@ -58,6 +58,25 @@ public class GameCharService : IGameCharService
 		});
 	}
 
+	public async Task<GameActionResult> CharGrowth(CharGrowthRequest charGrowth, string uid)
+	{
+		long uidLong = long.Parse(uid);
+		CharInfoDao charInfoDao = await _db.Queryable<CharInfoDao>().FirstAsync((CharInfoDao it) => it.Uid == uidLong && it.InvenIndex == charGrowth.InvenIndex);
+		if (charInfoDao == null)
+		{
+			_logger.LogWarning("CharGrowth: CharInfo not found uid={Uid} invenIndex={InvenIndex}", uidLong, charGrowth.InvenIndex);
+			return ResultUtil.CreateErrorResult();
+		}
+		CharManager.CharGrowth(charInfoDao, charGrowth.ItemInfo);
+		await _db.Updateable(charInfoDao).ExecuteCommandAsync();
+		BuyItem(charGrowth.ItemInfo.ToList(), uidLong);
+		_logger.LogInformation("CharGrowth: uid={Uid} invenIndex={InvenIndex} -> id={CharId} lv={Level} exp={Exp}", uidLong, charGrowth.InvenIndex, charInfoDao.Id, charInfoDao.Level, charInfoDao.Exp);
+		return ResultUtil.CreateResult(new CharGrowthResponse
+		{
+			CharInfo = _mapper.Map<CharDBInfo>(charInfoDao)
+		});
+	}
+
 	public async Task<GameActionResult> CharClassUp(CharClassUpRequest charClassUp, string uid)
 	{
 		CharInfoDao charInfoDao = await _db.Queryable<CharInfoDao>().SingleAsync((CharInfoDao it) => it.Uid == long.Parse(uid) && it.InvenIndex == charClassUp.InvenIndex);
@@ -177,19 +196,35 @@ public class GameCharService : IGameCharService
 
 	private void BuyItem(List<ItemDBInfo> items, long uid)
 	{
+		if (items == null)
+		{
+			return;
+		}
 		foreach (ItemDBInfo item in items)
 		{
+			if (item.Count <= 0)
+			{
+				continue;
+			}
 			if (item.Type == 4)
 			{
-				(from x in _db.Updateable<UserInfoDao>().SetColumns((UserInfoDao x) => x.Gold == x.Gold - (long)item.Count)
-					where x.OwnerIndex == uid
-					select x).ExecuteCommand();
+				UserInfoDao user = _db.Queryable<UserInfoDao>().First((UserInfoDao x) => x.OwnerIndex == uid);
+				if (user != null)
+				{
+					user.Gold = System.Math.Max(0L, user.Gold - item.Count);
+					_db.Updateable(user).UpdateColumns((UserInfoDao x) => new { x.Gold }).ExecuteCommand();
+				}
 			}
 			else
 			{
-				(from x in _db.Updateable<ItemInfoDao>().SetColumns((ItemInfoDao x) => x.Count == x.Count - item.Count)
-					where x.InvenIndex == item.InvenIndex
-					select x).ExecuteCommand();
+				ItemInfoDao itemDao = item.InvenIndex > 0
+					? _db.Queryable<ItemInfoDao>().First((ItemInfoDao x) => x.Uid == uid && x.InvenIndex == item.InvenIndex)
+					: _db.Queryable<ItemInfoDao>().First((ItemInfoDao x) => x.Uid == uid && x.Type == item.Type && x.Id == item.Id);
+				if (itemDao != null)
+				{
+					itemDao.Count = System.Math.Max(0, itemDao.Count - item.Count);
+					_db.Updateable(itemDao).UpdateColumns((ItemInfoDao x) => new { x.Count }).ExecuteCommand();
+				}
 			}
 		}
 	}

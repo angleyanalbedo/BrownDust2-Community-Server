@@ -13,91 +13,91 @@ public sealed class EquipmentTable : IMessage<EquipmentTable>, IMessage, IEquata
 
 	private UnknownFieldSet _unknownFields;
 
-	public const int GradeFieldNumber = 1;
+	public const int GradeFieldNumber = 3;
 
 	private int grade_;
 
-	public const int GrowthGroupIdFieldNumber = 2;
+	public const int GrowthGroupIdFieldNumber = 4;
 
 	private int growthGroupId_;
 
-	public const int IconSpriteNameFieldNumber = 3;
+	public const int IconSpriteNameFieldNumber = 5;
 
 	private string iconSpriteName_ = "";
 
-	public const int IdFieldNumber = 4;
+	public const int IdFieldNumber = 6;
 
 	private int id_;
 
-	public const int IsMonsterHuntFieldNumber = 5;
+	public const int IsMonsterHuntFieldNumber = 7;
 
 	private int isMonsterHunt_;
 
-	public const int ItemAcquireIdFieldNumber = 6;
+	public const int ItemAcquireIdFieldNumber = 8;
 
-	private static readonly FieldCodec<int> _repeated_itemAcquireId_codec = FieldCodec.ForInt32(50u);
+	private static readonly FieldCodec<int> _repeated_itemAcquireId_codec = FieldCodec.ForInt32(66u);
 
 	private readonly RepeatedField<int> itemAcquireId_ = new RepeatedField<int>();
 
-	public const int ItemDescNameTextIdFieldNumber = 7;
+	public const int ItemDescNameTextIdFieldNumber = 9;
 
 	private int itemDescNameTextId_;
 
-	public const int ItemNameTextIdFieldNumber = 8;
+	public const int ItemNameTextIdFieldNumber = 10;
 
 	private int itemNameTextId_;
 
-	public const int ItemSubDescLocalTextIdFieldNumber = 9;
+	public const int ItemSubDescLocalTextIdFieldNumber = 11;
 
 	private int itemSubDescLocalTextId_;
 
-	public const int MainOptionGroupIdFieldNumber = 10;
+	public const int MainOptionGroupIdFieldNumber = 12;
 
-	private static readonly FieldCodec<int> _repeated_mainOptionGroupId_codec = FieldCodec.ForInt32(82u);
+	private static readonly FieldCodec<int> _repeated_mainOptionGroupId_codec = FieldCodec.ForInt32(98u);
 
 	private readonly RepeatedField<int> mainOptionGroupId_ = new RepeatedField<int>();
 
-	public const int MaxLevelFieldNumber = 11;
+	public const int MaxLevelFieldNumber = 13;
 
 	private int maxLevel_;
 
-	public const int NotTrashFieldNumber = 12;
+	public const int NotTrashFieldNumber = 14;
 
 	private int notTrash_;
 
-	public const int OptionRerollIdFieldNumber = 13;
+	public const int OptionRerollIdFieldNumber = 15;
 
 	private int optionRerollId_;
 
-	public const int PrivateUniqueCharIdFieldNumber = 14;
+	public const int PrivateUniqueCharIdFieldNumber = 16;
 
 	private int privateUniqueCharId_;
 
-	public const int PrivateUniqueOptionGroupIdFieldNumber = 15;
+	public const int PrivateUniqueOptionGroupIdFieldNumber = 17;
 
-	private static readonly FieldCodec<int> _repeated_privateUniqueOptionGroupId_codec = FieldCodec.ForInt32(122u);
+	private static readonly FieldCodec<int> _repeated_privateUniqueOptionGroupId_codec = FieldCodec.ForInt32(138u);
 
 	private readonly RepeatedField<int> privateUniqueOptionGroupId_ = new RepeatedField<int>();
 
-	public const int QualityTypeFieldNumber = 16;
+	public const int QualityTypeFieldNumber = 18;
 
 	private int qualityType_;
 
-	public const int RankGroupIdFieldNumber = 17;
+	public const int RankGroupIdFieldNumber = 19;
 
 	private int rankGroupId_;
 
-	public const int SlotTypeFieldNumber = 18;
+	public const int SlotTypeFieldNumber = 20;
 
 	private int slotType_;
 
-	public const int SubOptionGroupIdFieldNumber = 19;
+	public const int SubOptionGroupIdFieldNumber = 21;
 
-	private static readonly FieldCodec<int> _repeated_subOptionGroupId_codec = FieldCodec.ForInt32(154u);
+	private static readonly FieldCodec<int> _repeated_subOptionGroupId_codec = FieldCodec.ForInt32(170u);
 
 	private readonly RepeatedField<int> subOptionGroupId_ = new RepeatedField<int>();
 
-	public const int UniqueEquipIdFieldNumber = 20;
+	public const int UniqueEquipIdFieldNumber = 22;
 
 	private int uniqueEquipId_;
 
@@ -520,86 +520,86 @@ public sealed class EquipmentTable : IMessage<EquipmentTable>, IMessage, IEquata
 	{
 		if (Grade != 0)
 		{
-			output.WriteRawTag(8);
+			output.WriteRawTag(24);
 			output.WriteInt32(Grade);
 		}
 		if (GrowthGroupId != 0)
 		{
-			output.WriteRawTag(16);
+			output.WriteRawTag(32);
 			output.WriteInt32(GrowthGroupId);
 		}
 		if (IconSpriteName.Length != 0)
 		{
-			output.WriteRawTag(26);
+			output.WriteRawTag(42);
 			output.WriteString(IconSpriteName);
 		}
 		if (Id != 0)
 		{
-			output.WriteRawTag(32);
+			output.WriteRawTag(48);
 			output.WriteInt32(Id);
 		}
 		if (IsMonsterHunt != 0)
 		{
-			output.WriteRawTag(40);
+			output.WriteRawTag(56);
 			output.WriteInt32(IsMonsterHunt);
 		}
 		itemAcquireId_.WriteTo(ref output, _repeated_itemAcquireId_codec);
 		if (ItemDescNameTextId != 0)
 		{
-			output.WriteRawTag(56);
+			output.WriteRawTag(72);
 			output.WriteInt32(ItemDescNameTextId);
 		}
 		if (ItemNameTextId != 0)
 		{
-			output.WriteRawTag(64);
+			output.WriteRawTag(80);
 			output.WriteInt32(ItemNameTextId);
 		}
 		if (ItemSubDescLocalTextId != 0)
 		{
-			output.WriteRawTag(72);
+			output.WriteRawTag(88);
 			output.WriteInt32(ItemSubDescLocalTextId);
 		}
 		mainOptionGroupId_.WriteTo(ref output, _repeated_mainOptionGroupId_codec);
 		if (MaxLevel != 0)
 		{
-			output.WriteRawTag(88);
+			output.WriteRawTag(104);
 			output.WriteInt32(MaxLevel);
 		}
 		if (NotTrash != 0)
 		{
-			output.WriteRawTag(96);
+			output.WriteRawTag(112);
 			output.WriteInt32(NotTrash);
 		}
 		if (OptionRerollId != 0)
 		{
-			output.WriteRawTag(104);
+			output.WriteRawTag(120);
 			output.WriteInt32(OptionRerollId);
 		}
 		if (PrivateUniqueCharId != 0)
 		{
-			output.WriteRawTag(112);
+			output.WriteRawTag(128, 1);
 			output.WriteInt32(PrivateUniqueCharId);
 		}
 		privateUniqueOptionGroupId_.WriteTo(ref output, _repeated_privateUniqueOptionGroupId_codec);
 		if (QualityType != 0)
 		{
-			output.WriteRawTag(128, 1);
+			output.WriteRawTag(144, 1);
 			output.WriteInt32(QualityType);
 		}
 		if (RankGroupId != 0)
 		{
-			output.WriteRawTag(136, 1);
+			output.WriteRawTag(152, 1);
 			output.WriteInt32(RankGroupId);
 		}
 		if (SlotType != 0)
 		{
-			output.WriteRawTag(144, 1);
+			output.WriteRawTag(160, 1);
 			output.WriteInt32(SlotType);
 		}
 		subOptionGroupId_.WriteTo(ref output, _repeated_subOptionGroupId_codec);
 		if (UniqueEquipId != 0)
 		{
-			output.WriteRawTag(160, 1);
+			output.WriteRawTag(176, 1);
 			output.WriteInt32(UniqueEquipId);
 		}
 		if (_unknownFields != null)
@@ -782,68 +782,68 @@ public sealed class EquipmentTable : IMessage<EquipmentTable>, IMessage, IEquata
 		{
 			switch (num)
 			{
-			case 8u:
+			case 24u:
 				Grade = input.ReadInt32();
 				break;
-			case 16u:
+			case 32u:
 				GrowthGroupId = input.ReadInt32();
 				break;
-			case 26u:
+			case 42u:
 				IconSpriteName = input.ReadString();
 				break;
-			case 32u:
+			case 48u:
 				Id = input.ReadInt32();
 				break;
-			case 40u:
+			case 56u:
 				IsMonsterHunt = input.ReadInt32();
 				break;
-			case 56u:
+			case 72u:
 				ItemDescNameTextId = input.ReadInt32();
 				break;
-			case 64u:
+			case 80u:
 				ItemNameTextId = input.ReadInt32();
 				break;
-			case 72u:
+			case 88u:
 				ItemSubDescLocalTextId = input.ReadInt32();
 				break;
-			case 80u:
-			case 82u:
+			case 96u:
+			case 98u:
 				mainOptionGroupId_.AddEntriesFrom(ref input, _repeated_mainOptionGroupId_codec);
 				break;
-			case 48u:
-			case 50u:
+			case 64u:
+			case 66u:
 				itemAcquireId_.AddEntriesFrom(ref input, _repeated_itemAcquireId_codec);
 				break;
-			case 88u:
+			case 104u:
 				MaxLevel = input.ReadInt32();
 				break;
-			case 96u:
+			case 112u:
 				NotTrash = input.ReadInt32();
 				break;
-			case 104u:
+			case 120u:
 				OptionRerollId = input.ReadInt32();
 				break;
-			case 112u:
+			case 128u:
 				PrivateUniqueCharId = input.ReadInt32();
 				break;
-			case 120u:
-			case 122u:
+			case 136u:
+			case 138u:
 				privateUniqueOptionGroupId_.AddEntriesFrom(ref input, _repeated_privateUniqueOptionGroupId_codec);
 				break;
-			case 128u:
+			case 144u:
 				QualityType = input.ReadInt32();
 				break;
-			case 136u:
+			case 152u:
 				RankGroupId = input.ReadInt32();
 				break;
-			case 144u:
+			case 160u:
 				SlotType = input.ReadInt32();
 				break;
-			case 152u:
-			case 154u:
+			case 168u:
+			case 170u:
 				subOptionGroupId_.AddEntriesFrom(ref input, _repeated_subOptionGroupId_codec);
 				break;
-			case 160u:
+			case 176u:
 				UniqueEquipId = input.ReadInt32();
 				break;
 			default:

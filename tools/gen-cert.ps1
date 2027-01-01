@@ -2,7 +2,7 @@
 # Generate self-signed certificate
 
 $cert = New-SelfSignedCertificate `
-    -DnsName "*.bd2.pmang.cloud","mt.bd2.pmang.cloud","loki.bd2.pmang.cloud","acf.neonapi.com","global.neonapi.com","127.0.0.1" `
+    -DnsName "*.bd2.pmang.cloud","mt.bd2.pmang.cloud","loki.bd2.pmang.cloud","acf.neonapi.com","global.neonapi.com","*.neowizplay.com","global.neowizplay.com","acf.neowizplay.com","127.0.0.1" `
     -CertStoreLocation "Cert:\CurrentUser\My" `
     -NotAfter (Get-Date).AddYears(10) `
     -KeyUsage DigitalSignature, KeyEncipherment `

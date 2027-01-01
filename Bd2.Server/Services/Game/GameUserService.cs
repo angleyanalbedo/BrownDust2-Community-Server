@@ -145,7 +145,7 @@ public class GameUserService : IGameUserService
 		};
 		await _db.Insertable(userInfoDao).ExecuteCommandAsync();
 		UserDBInfo userDbInfo = _mapper.Map<UserDBInfo>(userInfoDao);
-		userDbInfo.UserKey = "CHANGE_ME";
+		userDbInfo.UserKey = "abcdefghijkrstuv024680wxyzlmnopq";
 		RewardDBInfoBundle rewardDbInfoBundle = RewardDBInfoBundle.Parser.ParseFrom(Convert.FromBase64String("CgwQZRgHIAE6BAgEEAEKGgjX+tQLEBsYDSABMJion5aSMjoGCAUQxeoBChMI2+GUhQEQARgOIAEwmKiflpIyCgYQARgZIAEKBRgEIJBOEisI/b+jSxDGMhiIAiABOIql/1NAAVABWIC7xvD//////wFiBAgBEB9ovfkDEisI/r+jSxDQMhi1ASABOIul/1NAAVABWIC7xvD//////wFiBAgBECBoofoDEjEI/7+jSxDaMhikASABOIyl/1NAAVABWIC7xvD//////wFiBAgCEAFiBAgBECFohfsDEisIgMCjSxDkMhigASABOI2l/1NAAVABWIC7xvD//////wFiBAgBECJo6fsDEjAIgcCjSxD6LhgHIAE4jqX/U0ABUAFYgLvG8P//////AWIECAIQCWIECAEQI2jF1QMSLgiCwKNLEAoYpAEgATiPpf9TQAFQAViAu8bw//////8BYgQIAhACYgQIARABaGUaFAiKpf9TEL35AyD9v6NLKgQIBxA9GhQIi6X/UxCh+gMg/r+jSyoECAcQPhoUCIyl/1MQhfsDIP+/o0sqBAgHED8aFAiNpf9TEOn7AyCAwKNLKgQIBxBAGhQIjqX/UxDF1QMggcCjSyoECAcQHBoSCI+l/1MQZSCCwKNLKgQIBxABMggQvfkDGAsgATIHEMYyGAYgATIIEKH6AxgLIAEyBxDQMhgGIAEyCBCF+wMYCyABMgcQ2jIYBiABMggQ6fsDGAsgATIHEOQyGAYgATIIEMXVAxgLIAEyBxD6LhgGIAEyBhBlGAsgATIGEAoYBiABMgYQZRgHIAEyBhAbGA0gATIGEAEYDiABMgYQARgZIAE="));
 		RepeatedField<CharDBInfo> charDbInfos = rewardDbInfoBundle.CharInfo;
 		RepeatedField<CostumeDBInfo> costumeDbInfos = rewardDbInfoBundle.CostumeInfo;
@@ -236,7 +236,7 @@ public class GameUserService : IGameUserService
 			await CreateDefaultChars(uid);
 		}
 		UserDBInfo userDBInfo = _mapper.Map<UserDBInfo>(userInfoDao);
-		userDBInfo.UserKey = "CHANGE_ME";
+		userDBInfo.UserKey = "abcdefghijkrstuv024680wxyzlmnopq";
 		return ResultUtil.CreateResult(new LoginUserResponse
 		{
 			UserInfo = userDBInfo
@@ -382,17 +382,7 @@ public class GameUserService : IGameUserService
 			list.Add(item);
 		}
 		await _db.Insertable(list).ExecuteCommandAsync();
-		var response = new DeckSaveResponse();
-		if (list.Count > 0)
-		{
-			response.DeckInfo = _mapper.Map<DeckDBInfo>(list[0]);
-		}
-		var charInfoDao = _db.Queryable<CharInfoDao>().First(x => x.Uid == uidLong);
-		if (charInfoDao != null)
-		{
-			response.CharInfo = _mapper.Map<CharDBInfo>(charInfoDao);
-		}
-		return ResultUtil.CreateResult(response);
+		return ResultUtil.CreateResult(new DeckSaveResponse());
 	}
 
 	public async Task<GameActionResult> TutorialClear(TutorialClearRequest tutorial, string uid)

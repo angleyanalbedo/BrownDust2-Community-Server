@@ -36,6 +36,13 @@ public class CharController : ControllerBase
 	}
 
 	[HttpPut]
+	public async Task<GameActionResult> CharGrowth([FromBody] string data)
+	{
+		CharGrowthRequest charGrowth = ProtoUtil.Deserialize<CharGrowthRequest>(data);
+		return await _gameCharService.CharGrowth(charGrowth, base.User.FindFirst("user").Value);
+	}
+
+	[HttpPut]
 	public async Task<GameActionResult> CharClassUp([FromBody] string data)
 	{
 		CharClassUpRequest charClassUp = ProtoUtil.Deserialize<CharClassUpRequest>(data);

@@ -20,11 +20,14 @@ public class CustomerExceptionFilter : IAsyncExceptionFilter, IFilterMetadata
 	{
 		if (!context.ExceptionHandled)
 		{
+			var errResult = ResultUtil.CreateErrorResult(6);
+			errResult.packetCode = 402;
+			errResult.errorMessage = "当前无法使用该功能。";
 			context.Result = new ContentResult
 			{
 				StatusCode = 200,
 				ContentType = "application/json;charset=utf-8",
-				Content = JsonConvert.SerializeObject(ResultUtil.CreateErrorResult(-2))
+				Content = JsonConvert.SerializeObject(errResult)
 			};
 		}
 		_logger.LogError(context.Exception, "{}", context.Exception.Message);
